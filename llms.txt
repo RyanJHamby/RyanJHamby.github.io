@@ -1,6 +1,6 @@
 # Ryan J Hamby
 
-> Senior Software Engineer on an inference data plane at an AI company (previously AWS, payments and IoT). Works on AI compute: serving, GPU telemetry, and low-latency systems in Rust, C++ and Go. Based in New York.
+> Senior Software Engineer on an inference data plane at an AI company (previously AWS, payments and IoT). Works on AI compute: serving, GPU telemetry, and low-latency systems in Rust, C++ and Python (Go familiar). Based in New York.
 
 Focus: inference serving, GPU performance, distributed systems, exactly-once payment and metering systems, coding-agent guardrails.
 
@@ -21,6 +21,7 @@ Public claims here are backed by repos and dated history. Where a figure is not 
 ## Resume
 
 - [resume.md](https://ryanjhamby.dev/resume.md): plain-text resume built from this site's pages
+- [resume.json](https://ryanjhamby.dev/resume.json): the same resume in JSON Resume v1.0.0 format
 
 ## Receipts
 
