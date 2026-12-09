@@ -101,7 +101,7 @@ url = "https://ryanjhamby.substack.com"
 [params.profileMode]
 enabled = false
 title = "Ryan J Hamby"
-subtitle = "Senior Software Engineer, inference data plane | AI Compute • Distributed Systems • Low-Latency | prev. AWS"
+subtitle = "Senior Software Engineer, inference data plane | AI compute systems: inference, GPU telemetry, low-latency Rust & C++ | prev. AWS"
 imageUrl = "/images/headshot.jpg"
 imageTitle = "Profile Picture"
 imageWidth = 150
