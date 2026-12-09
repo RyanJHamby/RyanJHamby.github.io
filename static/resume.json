@@ -1,0 +1,235 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Ryan J. Hamby",
+    "label": "Senior Software Engineer, inference data plane",
+    "email": "ryan.j.hamby@gmail.com",
+    "url": "https://ryanjhamby.dev",
+    "summary": "I make AI compute fast, efficient, and reliable, from the serving layer down to the hardware and the power behind it. Every published number links to a captured run at https://ryanjhamby.dev/receipts/.",
+    "location": {
+      "city": "New York",
+      "region": "NY",
+      "countryCode": "US"
+    },
+    "profiles": [
+      {
+        "network": "GitHub",
+        "username": "RyanJHamby",
+        "url": "https://github.com/RyanJHamby"
+      },
+      {
+        "network": "LinkedIn",
+        "username": "ryan-j-hamby",
+        "url": "https://www.linkedin.com/in/ryan-j-hamby/"
+      },
+      {
+        "network": "Substack",
+        "username": "ryanjhamby",
+        "url": "https://ryanjhamby.substack.com"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "AI company (not named here yet)",
+      "position": "Senior Software Engineer, inference data plane",
+      "location": "New York, NY",
+      "startDate": "2026-11",
+      "highlights": []
+    },
+    {
+      "name": "Amazon Web Services",
+      "position": "Software Development Engineer II",
+      "location": "New York, NY",
+      "startDate": "2024-12",
+      "endDate": "2026-11",
+      "summary": "AWS Marketplace, Payment Compliance Team",
+      "highlights": [
+        "Owned dual-partition, multi-tenant infrastructure upgrades with cross-partition DynamoDB replication, enabling AWS Marketplace expansion into the EU sovereign cloud and supporting $112M+/yr in new GMV.",
+        "Led pre-launch compliance review identifying 7 regulatory gaps (GDPR, PCI-DSS, KYC) across EU/APAC that would have blocked a $100M+ annual revenue stream.",
+        "Built an event-driven sync service guaranteeing exactly-once delivery via SQS FIFO and DynamoDB conditional writes across 3 payment workflows, eliminating $2M+/yr in reconciliation errors.",
+        "Led build of the Payment Adapter Service (parallel third-party verification, circuit breakers, idempotent retries, async callbacks), reducing Japanese seller onboarding from 6 days to 5 minutes and unlocking $10M+/yr in sales."
+      ]
+    },
+    {
+      "name": "Amazon Web Services",
+      "position": "Software Development Engineer",
+      "location": "Boston, MA / New York, NY",
+      "startDate": "2023-03",
+      "endDate": "2024-11",
+      "summary": "AWS IoT SiteWise / AWS Marketplace",
+      "highlights": [
+        "Redesigned the AWS IoT SiteWise asset hierarchy, reducing customer onboarding by 40% and enabling 10K+ concurrent industrial IoT devices per account.",
+        "Eliminated UUID collision vulnerabilities affecting 3 high-traffic APIs with token-based idempotency (3-hour expiration windows), preventing duplicate resource creation in systems processing 1M+ requests/day.",
+        "Replaced a coarse synchronized block with a lock-striped ConcurrentHashMap dedup index in the SiteWise Java control plane, unblocking 10K+ concurrent writes.",
+        "First engineer on the new AWS IoT SiteWise Boston team; onboarded 7 engineers to production in 30 days.",
+        "Shipped: AWS IoT SiteWise Bulk Import/Export; User-Defined Unique Identifiers."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "vLLM #48420 (merged 2026-08-03)",
+      "url": "https://github.com/vllm-project/vllm/pull/48420",
+      "description": "Fixed a StopIteration crash in Qwen3-Omni multimodal processing on videos with no audio track when use_audio_in_video=True, plus two follow-on false-positive paths in processor caching.",
+      "roles": [
+        "contributor"
+      ]
+    },
+    {
+      "name": "Firecracker #6032 (merged 2026-07-16)",
+      "url": "https://github.com/firecracker-microvm/firecracker/pull/6032",
+      "description": "Fixed a VMM panic on ACPI device restore when EventFd creation fails under fd exhaustion.",
+      "roles": [
+        "contributor"
+      ]
+    },
+    {
+      "name": "Firecracker #6033 (merged 2026-07-23, docs)",
+      "url": "https://github.com/firecracker-microvm/firecracker/pull/6033",
+      "description": "Documented the cause of a DNS lookup delay from an IPv6 resolver stall.",
+      "roles": [
+        "contributor"
+      ]
+    },
+    {
+      "name": "FlowState",
+      "url": "https://github.com/RyanJHamby/FlowState",
+      "description": "Rust-kernel temporal join engine with a Python API for point-in-time ML feature pipelines, batch and streaming, zero-copy Arrow.",
+      "keywords": [
+        "Rust",
+        "Python",
+        "Apache Arrow"
+      ]
+    },
+    {
+      "name": "GPU Flight Recorder",
+      "url": "https://github.com/RyanJHamby/distributed-gpu-training-flight-recorder",
+      "description": "Names the straggling rank in distributed GPU training by joining NCCL collective timings with per-GPU telemetry. Validated in simulation; no real-hardware results yet.",
+      "keywords": [
+        "Go",
+        "gRPC",
+        "NCCL",
+        "NVML"
+      ]
+    },
+    {
+      "name": "Low-Latency Order Book Engine",
+      "url": "https://github.com/RyanJHamby/order-book-engine",
+      "description": "C++20 matching engine with lock-free SPSC ingestion and thread-local slab pools, benchmarked on EC2 (see receipts).",
+      "keywords": [
+        "C++20",
+        "lock-free"
+      ]
+    },
+    {
+      "name": "autopilot-kit",
+      "url": "https://github.com/RyanJHamby/autopilot-kit",
+      "description": "Guardrails for running coding agents across repos: reusable workflows and stdlib scripts pinned by commit SHA, with no tokens and no network access in the scripts.",
+      "keywords": [
+        "GitHub Actions",
+        "Python",
+        "coding agents"
+      ]
+    },
+    {
+      "name": "Zonevex (paused Nov 2026)",
+      "url": "https://ryanjhamby.dev/writing/zonevex-retrospective/",
+      "description": "Checked whether a developer's site control would hold up against interconnection-queue rules. Postmortem published.",
+      "keywords": [
+        "Python",
+        "PostGIS"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Michigan",
+      "area": "Computer Science (Minor in Electrical Engineering)",
+      "studyType": "B.S.E.",
+      "endDate": "2022-12",
+      "score": "3.65/4.00, Magna Cum Laude"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "AWS Certified Solutions Architect Associate",
+      "date": "2024",
+      "issuer": "Amazon Web Services"
+    },
+    {
+      "name": "AWS Certified Developer",
+      "date": "2025",
+      "issuer": "Amazon Web Services"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Languages (strong)",
+      "keywords": [
+        "Rust",
+        "C++20",
+        "Python",
+        "Java"
+      ]
+    },
+    {
+      "name": "Languages (familiar)",
+      "keywords": [
+        "Go",
+        "TypeScript",
+        "SQL"
+      ]
+    },
+    {
+      "name": "ML / GPU systems",
+      "keywords": [
+        "vLLM (contributor)",
+        "PyTorch Distributed (DDP)",
+        "NCCL",
+        "NVML",
+        "KV cache",
+        "CUDA Graphs"
+      ]
+    },
+    {
+      "name": "Systems and performance",
+      "keywords": [
+        "concurrency",
+        "lock-free data structures",
+        "memory ordering",
+        "profiling (perf)",
+        "ThreadSanitizer",
+        "Apache Arrow"
+      ]
+    },
+    {
+      "name": "Distributed systems",
+      "keywords": [
+        "Kafka",
+        "gRPC/Protobuf",
+        "exactly-once delivery",
+        "idempotency",
+        "circuit breakers",
+        "stream processing"
+      ]
+    },
+    {
+      "name": "Cloud and infra",
+      "keywords": [
+        "AWS",
+        "Linux",
+        "Docker",
+        "Redis",
+        "PostgreSQL",
+        "Prometheus",
+        "CI/CD"
+      ]
+    }
+  ],
+  "meta": {
+    "canonical": "https://ryanjhamby.dev/resume.json",
+    "version": "2026-12-09",
+    "source": "built only from https://ryanjhamby.dev/resume.md as of 2026-11-26; no new claims"
+  }
+}

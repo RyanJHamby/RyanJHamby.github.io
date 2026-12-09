@@ -21,6 +21,7 @@ Public claims here are backed by repos and dated history. Where a figure is not 
 ## Resume
 
 - [resume.md](https://ryanjhamby.dev/resume.md): plain-text resume built from this site's pages
+- [resume.json](https://ryanjhamby.dev/resume.json): the same resume in JSON Resume v1.0.0 format
 
 ## Receipts
 
