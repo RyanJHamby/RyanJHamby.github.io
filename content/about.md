@@ -7,7 +7,7 @@ I'm a Senior Software Engineer on an inference data plane at an AI company. Befo
 
 ## What I Do
 
-I build resilient, high-performance systems. At work that means fault-tolerant, multi-tenant payment services; outside work it means the layer AI runs on: GPU telemetry for distributed training, open-source fixes in vLLM and Firecracker, and low-latency engines in Rust and C++.
+I build resilient, high-performance systems. At work that means an inference data plane; at AWS it meant fault-tolerant, multi-tenant payment services. Outside work it means the layer AI runs on: GPU telemetry for distributed training, open-source fixes in vLLM and Firecracker, and low-latency engines in Rust and C++.
 
 ## Background
 

@@ -1,5 +1,5 @@
 {{- /* Receipts: renders data/claims.json written in CI by tools/collect_claims.py. */ -}}
-{{- with site.Data.claims }}
+{{- with hugo.Data.claims }}
 <p class="meta">Generated {{ .generated_at }} · <a href="/claims.json">claims.json</a> · {{ len .runs }} runs · {{ len .claims }} claims</p>
 <h2 id="runs">Captured runs</h2>
 <ul class="work-list">
