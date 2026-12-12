@@ -167,6 +167,7 @@ profiles = ["post"]
 
 [rules.R1]
 name = "missing AI-assistance section"
+# Checked only for a README at the repository root (paths are given relative to it).
 severity = "block"
 profiles = ["readme"]
 heading = '^#{1,4}\s*(how this was built|ai assistance|ai disclosure|ai use)\b'

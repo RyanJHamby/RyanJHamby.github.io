@@ -188,6 +188,12 @@ def test_readme_needs_ai_assistance_section():
     assert "R1" not in ids(lint("# Tool\n\nDoes a thing.\n\n## How this was built\n\nWith Claude.\n", "readme"))
 
 
+def test_ai_assistance_section_only_required_in_root_readme():
+    linter = publint.Linter(RULES)
+    assert "R1" not in ids(linter.lint_text("# Profiles\n\nImages.\n", "profiles/README.md", "readme"))
+    assert "R1" in ids(linter.lint_text("# Tool\n\nImages.\n", "README.md", "readme"))
+
+
 def test_badge_wall_warns():
     badges = "\n".join(f"![b{i}](https://img.shields.io/b{i})" for i in range(8))
     assert "R2" in ids(lint("# x\n" + badges + "\n## AI assistance\nNone.\n", "readme"))
