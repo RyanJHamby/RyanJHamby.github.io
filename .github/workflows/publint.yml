@@ -1,0 +1,102 @@
+# Reusable public-content gate for Ryan's public repos.
+#
+# Call it from another repo, pinned to a commit of this repo:
+#
+#   jobs:
+#     gate:
+#       uses: RyanJHamby/RyanJHamby.github.io/.github/workflows/publint.yml@<sha>
+#       with:
+#         rules-ref: <same sha>
+#         files: "README.md docs/*.md"
+#         baseline: ".publint-baseline.txt"   # optional
+#
+# Jobs:
+#   publint   runs tools/publint.py from this repo on the caller's files
+#   gitleaks  scans the caller's full git history for secrets
+name: publint (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      files:
+        description: "Space-separated git pathspecs to lint (e.g. 'README.md docs/*.md')"
+        type: string
+        default: "README.md"
+      baseline:
+        description: "Path in the caller repo to a publint baseline file (optional)"
+        type: string
+        default: ""
+      rules-ref:
+        description: "Commit of RyanJHamby.github.io whose publint and rules to use"
+        type: string
+        default: "main"
+      run-publint:
+        type: boolean
+        default: true
+      run-gitleaks:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_VERSION: "8.18.4"
+
+jobs:
+  publint:
+    if: inputs.run-publint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout caller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Checkout publint
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RyanJHamby/RyanJHamby.github.io
+          ref: ${{ inputs.rules-ref }}
+          path: .publint
+          sparse-checkout: |
+            tools/publint.py
+            writing-rules/publint.toml
+
+      - name: Run publint
+        env:
+          FILES: ${{ inputs.files }}
+          BASELINE: ${{ inputs.baseline }}
+        run: |
+          set -f  # let git expand the pathspecs, not the shell
+          mapfile -t targets < <(git ls-files -- $FILES)
+          set +f
+          if [ ${#targets[@]} -eq 0 ]; then
+            echo "No files match: $FILES"; exit 1
+          fi
+          args=(--rules .publint/writing-rules/publint.toml)
+          if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+          python3 .publint/tools/publint.py "${args[@]}" "${targets[@]}"
+
+  gitleaks:
+    if: inputs.run-gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout caller (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        # The binary is checked against the checksums file from the same release.
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "$base/$tarball"
+          curl -sSfL "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt" -o checksums.txt
+          grep " ${tarball}\$" checksums.txt | sha256sum -c -
+          tar -xzf "$tarball" gitleaks
+          ./gitleaks version
+
+      - name: Scan full history for secrets
+        run: ./gitleaks detect --source . --redact --no-banner --verbose
