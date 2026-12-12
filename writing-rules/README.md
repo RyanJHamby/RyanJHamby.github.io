@@ -12,6 +12,7 @@ Rules for any post on ryanjhamby.dev, written by hand or with AI. They override 
 | `backlog.md` | Candidate posts with their evidence and status |
 | `../tools/lint.py` | Deterministic pre-publish lint (banned phrases, untagged numbers, markers, disclosure) |
 | `../tools/new_post.py` | Scaffold `drafts/<slug>/` from a template |
+| `publint.toml` + `../tools/publint.py` | The public-content gate: the same checks as `lint.py` plus em-dash density, emoji, puffery, assistant residue, superlatives, README and commit-message rules, and reasoned exceptions. Covers posts, pages, READMEs, commit messages and resume text. Not wired into CI yet |
 
 ## Flow
 1. Pick an entry from `backlog.md` whose evidence exists.
