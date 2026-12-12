@@ -13,7 +13,7 @@ The profile is inferred from the path when --profile is not given:
   drafts/*/draft.md, content/writing/** -> post
   other content/*.md                -> page
   COMMIT_EDITMSG, *.commit         -> commit
-  anything else                    -> post
+  anything else                    -> page
 
 Output: one line per finding, `path:line: BLOCK|WARN <rule> <name>: <detail>`.
 Exit 1 if any BLOCK finding (or any WARN with --strict), else 0.
@@ -94,7 +94,7 @@ def infer_profile(path: Path) -> str:
         return "post"
     if "content" in parts:
         return "post" if "writing" in parts and not name.startswith("_") else "page"
-    return "post"
+    return "page"
 
 
 def blank_keep_lines(match: re.Match) -> str:
