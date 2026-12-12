@@ -249,6 +249,8 @@ def test_exception_without_reason_blocks():
     ("content/about.md", "page"),
     (".git/COMMIT_EDITMSG", "commit"),
     ("static/resume.md", "resume"),
+    ("docs/roadmap.md", "page"),
+    ("notes.md", "page"),
 ])
 def test_infer_profile(path, profile):
     assert publint.infer_profile(Path(path)) == profile
