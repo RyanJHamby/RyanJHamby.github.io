@@ -17,3 +17,4 @@ Thumbs.db
 /data/claims.json
 /static/claims.json
 /_repos/
+__pycache__/
