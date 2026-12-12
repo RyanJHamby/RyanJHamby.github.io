@@ -211,7 +211,7 @@ class Linter:
 
         if self.active("F1", profile) and "AI disclosure" not in raw:
             add(len(raw.splitlines()) or 1, "F1", "add the STYLE.md section 8 footer")
-        if self.active("R1", profile):
+        if self.active("R1", profile) and len(Path(path).parts) == 1:  # top-level README only
             if not re.search(self.rules["R1"]["heading"], raw, re.I | re.M):
                 add(1, "R1", "add a 'How this was built' or 'AI assistance' section")
         if self.active("R2", profile):
