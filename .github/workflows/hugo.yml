@@ -24,6 +24,14 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Public-content gate (publint)
+        # Fails on any new BLOCK finding in published pages or the README.
+        # Known findings live in writing-rules/publint-baseline.txt; fix them, then
+        # regenerate the baseline so it only shrinks. Rules: writing-rules/publint.toml
+        run: |
+          python3 tools/publint.py --baseline writing-rules/publint-baseline.txt \
+            $(git ls-files 'content/*.md' 'content/**/*.md' | sort -u) README.md
+
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
         with:
