@@ -20,8 +20,8 @@ Leadership & Involvement:
 
 ## Certifications
 
-- 📕 AWS Certified Solutions Architect Associate (2024)
-- 📘 AWS Certified Developer (2025)
+- AWS Certified Solutions Architect Associate (2024)
+- AWS Certified Developer (2025)
 
 ---
 

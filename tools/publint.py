@@ -18,6 +18,11 @@ The profile is inferred from the path when --profile is not given:
 Output: one line per finding, `path:line: BLOCK|WARN <rule> <name>: <detail>`.
 Exit 1 if any BLOCK finding (or any WARN with --strict), else 0.
 
+Baseline: `--baseline FILE` fails only on findings not listed in FILE, so CI
+can block new problems while old ones are fixed over time. Entries ignore line
+numbers, so edits that shift lines don't matter. `--write-baseline FILE`
+records the current findings and exits 0.
+
 Exceptions: put `<!-- publint: allow P3 reason="quoting a paper" -->` on the
 line, or alone on the line above, to silence one or more rules (comma
 separated) for that line. `<!-- publint: allow-file P3 reason="..." -->`
@@ -62,6 +67,10 @@ class Finding:
     rule: str
     name: str
     detail: str
+
+    def key(self) -> str:
+        """Baseline entry: everything except the line number."""
+        return f"{self.path}\t{self.rule}\t{self.detail}"
 
     def __str__(self) -> str:
         return f"{self.path}:{self.line}: {self.severity.upper()} {self.rule} {self.name}: {self.detail}"
@@ -186,11 +195,12 @@ class Linter:
             for rid in phrase_rules:
                 if rid == "C3" and tagged:
                     continue
+                seen = set()
                 for pat in self.rules[rid]["patterns"]:
                     m = re.search(pat, low)
-                    if m:
+                    if m and m.group(0).strip() not in seen:
+                        seen.add(m.group(0).strip())
                         add(i, rid, repr(m.group(0).strip()))
-                        break
 
         self._emoji(lines, profile, add)
         self._triplets(lines, profile, add)
@@ -323,6 +333,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--claims", type=Path, help="claims.yaml whose keys tags must resolve to")
     ap.add_argument("--strict", action="store_true", help="fail on WARN findings too")
     ap.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    ap.add_argument("--baseline", type=Path, help="known findings to tolerate (fail only on new ones)")
+    ap.add_argument("--write-baseline", type=Path, help="write current findings to this file and exit 0")
     args = ap.parse_args(argv)
 
     linter = Linter(load_rules(args.rules), strict=args.strict)
@@ -335,12 +347,33 @@ def main(argv: list[str] | None = None) -> int:
         profile = args.profile or infer_profile(path)
         findings += linter.lint_text(path.read_text(errors="replace"), str(path), profile, claim_keys)
 
-    for f in findings:
+    if args.write_baseline:
+        keys = sorted({f.key() for f in findings})
+        header = "# publint baseline: known findings tolerated by CI. Shrink it; never grow it by hand.\n"
+        args.write_baseline.write_text(header + "".join(k + "\n" for k in keys))
+        print(f"Wrote {len(keys)} entries to {args.write_baseline}.")
+        return 0
+
+    known: set[str] = set()
+    if args.baseline:
+        known = {l for l in args.baseline.read_text().splitlines() if l and not l.startswith("#")}
+    new = [f for f in findings if f.key() not in known]
+    old = len(findings) - len(new)
+
+    for f in new:
         print(f)
-    blocks = sum(f.severity == "block" for f in findings)
-    warns = len(findings) - blocks
-    print(f"\n{blocks} block, {warns} warn." if findings else "OK: no findings.")
-    return 1 if linter.failed(findings) else 0
+    blocks = sum(f.severity == "block" for f in new)
+    warns = len(new) - blocks
+    summary = f"\n{blocks} block, {warns} warn." if new else "OK: no new findings." if old else "OK: no findings."
+    if old:
+        summary += f" {old} known finding(s) in the baseline."
+    if args.baseline:
+        files = {str(p) for p in args.files}
+        fixed = {k for k in known - {f.key() for f in findings} if k.split("\t", 1)[0] in files}
+        if fixed:
+            summary += f" {len(fixed)} baseline entr{'y' if len(fixed) == 1 else 'ies'} no longer found: regenerate the baseline to lock in the fix."
+    print(summary)
+    return 1 if linter.failed(new) else 0
 
 
 if __name__ == "__main__":

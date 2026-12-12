@@ -290,3 +290,45 @@ def test_every_rule_in_rules_file_is_well_formed():
         assert rule["severity"] in ("block", "warn"), rid
         assert set(rule["profiles"]) <= set(publint.PROFILES), rid
         assert rule["name"], rid
+
+
+# Baseline -----------------------------------------------------------------------------------------
+
+def test_baseline_tolerates_known_findings_and_fails_on_new_ones(tmp_path):
+    page = tmp_path / "page.md"
+    page.write_text("Let's delve in." + FOOTER)
+    base = tmp_path / "baseline.txt"
+    assert run("--write-baseline", str(base), str(page)).returncode == 0
+    assert "P1" in base.read_text()
+
+    # Known finding, shifted down a line by an edit: still tolerated.
+    page.write_text("New first line.\nLet's delve in." + FOOTER)
+    done = run("--baseline", str(base), str(page))
+    assert done.returncode == 0, done.stdout
+    assert "1 known finding" in done.stdout
+
+    # A new block finding fails even with the baseline.
+    page.write_text("Let's delve in. A seamless tool." + FOOTER)
+    done = run("--baseline", str(base), str(page))
+    assert done.returncode == 1 and "seamless" in done.stdout
+
+
+def test_baseline_reports_fixed_entries(tmp_path):
+    page = tmp_path / "page.md"
+    page.write_text("Let's delve in." + FOOTER)
+    base = tmp_path / "baseline.txt"
+    run("--write-baseline", str(base), str(page))
+    page.write_text("Plain words." + FOOTER)
+    done = run("--baseline", str(base), str(page))
+    assert done.returncode == 0
+    assert "no longer found" in done.stdout
+
+
+def test_committed_baseline_covers_published_content():
+    """CI runs exactly this; it must pass on the repo as committed."""
+    files = sorted(str(p.relative_to(REPO)) for p in (REPO / "content").rglob("*.md")) + ["README.md"]
+    done = subprocess.run(
+        [sys.executable, str(SCRIPT), "--baseline", "writing-rules/publint-baseline.txt", *files],
+        cwd=REPO, capture_output=True, text=True,
+    )
+    assert done.returncode == 0, done.stdout
