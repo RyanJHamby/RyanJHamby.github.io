@@ -1,0 +1,194 @@
+# Rules for tools/publint.py: the gate for anything that goes public
+# (posts, READMEs, commit messages, resume text).
+#
+# Each rule has a stable ID that publint prints. Severity:
+#   block = fails the check (exit 1)
+#   warn  = printed; fails only with --strict
+#
+# Patterns are Python regular expressions, matched case-insensitively against
+# prose with code blocks, inline code, link targets, front matter and HTML
+# comments removed. STYLE.md section 4 is the human-readable version of P1.
+
+[allow]
+# Proper nouns that contain a banned word. Matched case-sensitively as whole
+# words and removed before any phrase rule runs.
+terms = [
+  "Tapestry",   # company name (Zonevex retrospective, PJM's HyperQ vendor)
+]
+
+[rules.P1]
+name = "banned AI vocabulary"
+severity = "block"
+profiles = ["post", "readme", "resume", "commit", "page"]
+patterns = [
+  '\bdelve\w*', '\btapestry\b', '\brealm\b', '\bembark\w*',
+  "in today's fast-paced world", 'ever-evolving',
+  "it'?s important to note", "it'?s worth noting", '\bnotably\b', '\bcrucially\b',
+  'game[- ]chang\w*', '\brevolutioni[sz]\w*', '\bunlock\w*', '\bsupercharg\w*',
+  '\bseamless\w*', '\bleverag(e|es|ed|ing)\b', '\butiliz(e|es|ed|ing)\b', '\bunleash\w*',
+  "let'?s dive in", "let'?s break it down", 'buckle up', '\bdeep dive\b',
+  'at the end of the day', '\btestament to\b', '\bnavigat(e|ing) the (complex|landscape|world)',
+]
+
+[rules.P2]
+name = "puffery with nothing measured behind it"
+severity = "warn"
+profiles = ["post", "readme", "resume", "page"]
+patterns = [
+  '\bpowerful\b', '\bcomprehensive\b', '\bcutting[- ]edge\b', '\bstate[- ]of[- ]the[- ]art\b',
+  '\b(blazing|lightning)[- ]?fast\b', '\bnext[- ]gen\w*', '\bhighly optimi[sz]ed\b',
+  '\belegant\w*\b', '\bsleek\b', '\bbeautiful(ly)?\b', '\bintuitive\b', '\bholistic\b',
+  '\bsynerg\w*', '\bparadigm\b', '\bempower\w*', '\belevat(e|es|ing)\b', '\bstreamlin\w*',
+  '\brobust\b',
+]
+
+[rules.P3]
+name = "em-dash density"
+severity = "warn"
+profiles = ["post", "readme", "resume", "page"]
+# Per file: warn above one em dash per `warn_words` words of prose, block above
+# one per `block_words`. Any sentence with two or more em dashes also warns.
+warn_words = 150
+block_words = 75
+min_words = 150
+
+[rules.P4]
+name = "emoji or exclamation mark in prose"
+severity = "block"
+profiles = ["post", "readme", "resume", "commit", "page"]
+
+[rules.P5]
+name = "formula constructions"
+severity = "block"
+profiles = ["post", "readme", "resume", "page"]
+patterns = [
+  "\\bit'?s not (just|only|merely) [^.]{1,40}?,? (it'?s|but)\\b",
+  "\\bnot (just|only|merely) [^.]{1,40}?,? but (also )?",
+  "here'?s the (thing|kicker|catch|deal)\\b",
+  "\\bthe (result|answer|catch|kicker)\\?",
+]
+
+[rules.P6]
+name = "triplet padding"
+severity = "warn"
+profiles = ["post", "readme", "resume", "page"]
+# Flags "A, B, and C" when at least two of the three are generic qualities.
+adjectives = [
+  "fast", "scalable", "reliable", "efficient", "robust", "secure", "flexible",
+  "powerful", "simple", "modern", "maintainable", "performant", "lightweight",
+  "extensible", "intuitive", "seamless", "resilient", "elegant", "clean",
+]
+
+[rules.P7]
+name = "hedges and filler"
+severity = "warn"
+profiles = ["post", "readme", "resume", "page"]
+patterns = [
+  '\barguably\b', '\bin many ways\b', '\bsimply\b', '\bessentially\b', '\bbasically\b',
+  '\bit should be noted\b', 'feel free to reach out', '\bneedless to say\b', '\bof course\b', '\bin order to\b',
+]
+
+[rules.P8]
+name = "assistant residue or sycophancy"
+severity = "block"
+profiles = ["post", "readme", "resume", "commit", "page"]
+patterns = [
+  'great question', 'i hope this helps', 'as an ai\b', 'as a large language model',
+  '^\s*certainly[!,.]', '^\s*absolutely[!,.]', "i'?d be happy to",
+  "here'?s (a|an|the) (revised|updated|improved) ", 'let me know if you',
+]
+
+[rules.P9]
+name = "summary closer"
+severity = "block"
+profiles = ["post", "readme", "resume", "page"]
+patterns = ['\bin conclusion\b', '\bto sum up\b', '\bin summary\b', '^\s*overall,']
+
+[rules.P10]
+name = "bullet soup"
+severity = "warn"
+profiles = ["post"]
+# Warn when more than `max_ratio` of non-blank prose lines are bullets, once a
+# file has at least `min_lines` such lines.
+max_ratio = 0.6
+min_lines = 20
+
+[rules.C1]
+name = "number without a claim tag"
+# Block in posts (writing-rules/AGENTS.md section 2). Warn elsewhere until
+# README numbers move into generated claims blocks. A [run:], [cite:] or
+# [est:] tag, or a footnote reference such as [^outreach] in a published
+# post, counts as the tag.
+severity = "block"
+profiles = ["post", "readme", "page"]
+severity_by_profile = { readme = "warn", page = "warn" }
+
+[rules.C2]
+name = "claim tag not in claims.yaml"
+severity = "block"
+profiles = ["post", "readme"]
+
+[rules.C3]
+name = "unverifiable superlative"
+severity = "block"
+profiles = ["post", "readme", "resume", "page"]
+# Allowed on a line that also carries a [run:], [cite:] or [est:] tag.
+patterns = [
+  '\bproduction[- ]ready\b', '\bbattle[- ]tested\b', '\bindustry[- ]leading\b',
+  '\bbest[- ]in[- ]class\b', '\bworld[- ]class\b', '\benterprise[- ]grade\b',
+  '\bfirst[- ]ever\b', '\bunparalleled\b', '\bunmatched\b', '\bused by (many|teams|companies)\b',
+]
+
+[rules.C6]
+name = "count presented as an accomplishment"
+severity = "warn"
+profiles = ["readme", "resume"]
+patterns = ['\b\d[\d,]*\+? (unit )?tests\b', '\b\d[\d,.]*k?\+? lines of code\b']
+
+[rules.C7]
+name = "unattributed authority"
+severity = "block"
+profiles = ["post", "readme", "resume", "page"]
+patterns = ['studies show', 'experts (say|agree)', 'many believe', "it'?s (well|widely) known", 'the industry agrees']
+
+[rules.M1]
+name = "unresolved marker"
+severity = "block"
+profiles = ["post", "readme", "resume", "page"]
+patterns = ['\{\{TODO', '\{\{HUMAN', 'lorem ipsum']
+# Matched against the raw text (HTML comments included is not wanted), so
+# markers inside HTML comments are ignored, as tools/lint.py documents.
+post_only = ['\bBLOCKED\b']
+
+[rules.F1]
+name = "missing AI disclosure footer"
+severity = "block"
+profiles = ["post"]
+
+[rules.R1]
+name = "missing AI-assistance section"
+severity = "block"
+profiles = ["readme"]
+heading = '^#{1,4}\s*(how this was built|ai assistance|ai disclosure|ai use)\b'
+
+[rules.R2]
+name = "badge wall"
+severity = "warn"
+profiles = ["readme"]
+max_badges = 6
+
+[rules.G1]
+name = "generic commit subject"
+severity = "warn"
+profiles = ["commit"]
+patterns = [
+  '^(update|fix|fixes|fixed|wip|changes|misc|stuff|improvements?|refactor( code)?|cleanup|clean up|minor|tweaks?|edits?)\.?$',
+  '^update [\w./-]+\.(md|py|txt|yml|yaml|toml|json)$',
+  '^(initial commit|first commit)$',
+]
+max_subject = 72
+
+[rules.E1]
+name = "exception without a reason"
+severity = "block"
+profiles = ["post", "readme", "resume", "commit", "page"]
