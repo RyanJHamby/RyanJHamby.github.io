@@ -64,3 +64,9 @@ def test_custom_hours_and_topics(tmp_path):
 def test_not_a_repo_still_exits_zero(tmp_path):
     done = run(str(tmp_path))
     assert done.returncode == 0 and "not a git repository" in done.stderr
+
+
+def test_only_email_filters_commits(tmp_path):
+    repo = make_repo(tmp_path)
+    done = run(str(repo), "--only-email", "me@work.example")
+    assert "0 of 1 commits" in done.stdout

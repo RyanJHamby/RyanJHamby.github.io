@@ -12,7 +12,8 @@ decide either one, so this one only reports what a human should look at:
 
 Usage:
   python3 tools/employer_flags.py REPO [REPO ...] [--since 2026-01-01]
-         [--hours 9-18] [--personal-email a@x.com ...] [--topics FILE]
+         [--hours 9-18] [--personal-email a@x.com ...] [--only-email a@x.com ...]
+         [--topics FILE]
 
 Always exits 0: these are prompts for the weekly review, not failures.
 Standard library only.
@@ -68,10 +69,13 @@ def report(repo: Path, args, topics: list[str]) -> list[str]:
     lines = []
     start, end = (int(x) for x in args.hours.split("-"))
     commits = git_commits(repo, args.since)
+    if args.only_email:
+        only = {e.lower() for e in args.only_email}
+        commits = [c for c in commits if c[1].lower() in only]
     timed = [c for c in commits if in_work_hours(c[2], start, end)]
     if commits:
         share = 100 * len(timed) / len(commits)
-        lines.append(f"{repo.name}: {len(timed)} of {len(commits)} commits on weekdays {start}:00-{end}:00 "
+        lines.append(f"{repo.resolve().name}: {len(timed)} of {len(commits)} commits on weekdays {start}:00-{end}:00 "
                      f"author-local time ({share:.0f}%)")
         for sha, _, when, subject in timed[: args.show]:
             lines.append(f"  time      {sha[:7]} {when:%a %Y-%m-%d %H:%M %z} {subject[:60]}")
@@ -93,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--since")
     ap.add_argument("--hours", default="9-18", help="working hours as START-END, 24h (default 9-18)")
     ap.add_argument("--personal-email", action="append", default=[])
+    ap.add_argument("--only-email", action="append", default=[],
+                    help="count only commits by these author emails (e.g. leave out agent commits)")
     ap.add_argument("--topics", type=Path, help="file with one topic per line (replaces the defaults)")
     ap.add_argument("--show", type=int, default=5, help="work-hours commits to list per repo")
     args = ap.parse_args(argv)
