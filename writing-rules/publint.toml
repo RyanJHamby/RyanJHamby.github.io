@@ -193,3 +193,34 @@ max_subject = 72
 name = "exception without a reason"
 severity = "block"
 profiles = ["post", "readme", "resume", "commit", "page"]
+
+[rules.X3]
+name = "mentions the employer or its products"
+severity = "block"
+# Ryan's rule: don't mention what he does at work. Terms are stored as SHA-256
+# of the lowercased phrase (1 to 3 words) so this public file doesn't list
+# them. Add one with: python3 tools/publint.py --hash-term "phrase"
+# The resume profile is exempt: listing an employer there is expected.
+profiles = ["post", "page", "readme", "commit"]
+hashes = [
+  "2faa0e0b53a5f00bb73f2aa45c08510cc6debb07adadc50b4cbc27433f2a9541",
+  "604f73953b84e48e552fea0b7fed0d938b038b5b1b18f7c10f5bb640ae5e9c40",
+  "6bae5b4f0fc051a914161e98e7ab81312dbcb70ca64cb0b1c2265435ee81eec1",
+  "7742c3a94f245c1eff34c73f6db0dc5d1dce0fc7442dd801596be46acbf488bb",
+  "950e050ff86195bcd54efcf90de471e8a96fff42bc5804ba5e86e6515f2d2cfa",
+]
+
+[rules.X5]
+name = "selling or pricing without Ryan's OK"
+severity = "block"
+# Ryan's rule: never charge for a product without his explicit OK. Once he
+# approves, mark the line with
+#   <!-- publint: allow X5 reason="approved by Ryan on YYYY-MM-DD" -->
+profiles = ["post", "page", "readme"]
+# Matched against the raw line, so link targets count.
+patterns = [
+  '(buy|checkout)\.stripe\.com', 'gumroad\.com', 'lemonsqueezy\.com', '\bpaddle\.com', 'polar\.sh',
+  '^#{1,4}\s*(pricing|plans|buy)\b', '\bbuy now\b', '\badd to cart\b', '\bfree trial\b',
+  '\bsubscribe now\b', '\bupgrade to (pro|premium|plus)\b', '\b(pro|premium|paid) (plan|tier)\b',
+  '\$\s?\d[\d,.]*\s?(/|per\s)\s?(mo|month|yr|year|seat|user)\b',
+]
