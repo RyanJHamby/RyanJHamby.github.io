@@ -340,3 +340,49 @@ def test_committed_baseline_covers_published_content():
         cwd=REPO, capture_output=True, text=True,
     )
     assert done.returncode == 0, done.stdout
+
+
+# Employer and selling rules ----------------------------------------------------------------------
+
+def test_employer_terms_block_without_printing_the_term():
+    term = "Hume AI"
+    f = lint(f"I build things at {term} by day." + FOOTER, "page")
+    assert "X3" in ids(f)
+    assert term.lower() not in next(x for x in f if x.rule == "X3").detail.lower()
+
+
+def test_employer_rule_skips_resume_and_respects_exceptions():
+    assert "X3" not in ids(lint("Software engineer, Hume AI, 2026.", "resume"))
+    text = 'Notes on David Hume. <!-- publint: allow X3 reason="the philosopher" -->'
+    assert "X3" not in ids(lint(text, "page"))
+
+
+def test_hash_term_matches_rules_file():
+    assert publint.term_hash("Hume AI") in RULES["rules"]["X3"]["hashes"]
+    done = run("--hash-term", "Hume AI")
+    assert done.returncode == 0 and done.stdout.strip() == publint.term_hash("hume ai")
+
+
+@pytest.mark.parametrize("line", [
+    "Get it at https://buy.stripe.com/abc",
+    "## Pricing",
+    "Pro is $9/month.",
+    "Start your free trial today.",
+    "Upgrade to Pro for more seats.",
+])
+def test_selling_blocks(line):
+    assert "X5" in ids(lint(line, "page"))
+
+
+@pytest.mark.parametrize("line", [
+    "The agent processes 500 PDFs per month at GPU-class pricing.",
+    "Spot instances cost $2.49/GPU-hr in my runs [cite:aws].",
+    "```\ncurl https://buy.stripe.com/test\n```",
+])
+def test_cost_discussion_and_code_are_not_selling(line):
+    assert "X5" not in ids(lint(line, "page"))
+
+
+def test_approved_selling_passes_with_reason():
+    text = 'Pro is $9/month. <!-- publint: allow X5 reason="approved by Ryan on 2027-01-05" -->'
+    assert "X5" not in ids(lint(text, "page"))

@@ -35,6 +35,9 @@ Every box checked or the post doesn't ship. Ryan runs this, not the AI.
 
 ## Safety and integrity
 - [ ] No employer-confidential content (or written clearance noted)
+- [ ] Nothing about what I do at work, and nothing in my employer's product or invention space
+- [ ] Not built on my employer's time, hardware, accounts or data (run `tools/employer_flags.py` on the repo)
+- [ ] No pricing, payment links or paid tiers unless I approved them (publint X5)
 - [ ] No private individuals named without permission
 - [ ] AI disclosure footer is honest
 - [ ] Quotes: under 15 words, one per source, attributed

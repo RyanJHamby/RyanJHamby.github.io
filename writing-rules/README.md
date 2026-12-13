@@ -11,6 +11,7 @@ Rules for any post on ryanjhamby.dev, written by hand or with AI. They override 
 | `templates/` | Benchmark, dead-end and note templates, `seed.md`, changelog |
 | `backlog.md` | Candidate posts with their evidence and status |
 | `../tools/lint.py` | Deterministic pre-publish lint (banned phrases, untagged numbers, markers, disclosure) |
+| `../tools/employer_flags.py` | Weekly prompts for the employer rules a script can't decide: weekday work-hours commits, non-personal author emails, README topics near the employer's product space |
 | `../tools/new_post.py` | Scaffold `drafts/<slug>/` from a template |
 | `publint.toml` + `../tools/publint.py` | The public-content gate: the same checks as `lint.py` plus em-dash density, emoji, puffery, assistant residue, superlatives, README and commit-message rules, and reasoned exceptions. Covers posts, pages, READMEs, commit messages and resume text. Runs in the deploy workflow against `content/` and `README.md`; known findings are in `publint-baseline.txt`. Other public repos call `.github/workflows/publint.yml`, which also runs a full-history `gitleaks` secret scan |
 

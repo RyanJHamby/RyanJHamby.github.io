@@ -33,6 +33,7 @@ In commit messages use `publint: allow G1 reason="..."` on its own line.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import sys
 import tomllib
@@ -143,6 +144,10 @@ def parse_exceptions(raw: str, path: str, findings: list[Finding]) -> tuple[set[
     return whole, per_line
 
 
+def term_hash(phrase: str) -> str:
+    return hashlib.sha256(phrase.lower().strip().encode()).hexdigest()
+
+
 def load_claim_keys(path: Path) -> set[str]:
     keys = set()
     for line in path.read_text().splitlines():
@@ -209,6 +214,9 @@ class Linter:
         self._markers(raw, profile, add)
         self._numbers(lines, profile, add, claim_keys)
 
+        self._employer(lines, profile, add)
+        self._commerce(raw, profile, add)
+
         if self.active("F1", profile) and "AI disclosure" not in raw:
             add(len(raw.splitlines()) or 1, "F1", "add the STYLE.md section 8 footer")
         if self.active("R1", profile) and len(Path(path).parts) == 1:  # top-level README only
@@ -221,6 +229,33 @@ class Linter:
         if self.active("G1", profile):
             self._commit(raw, add)
         return findings
+
+    def _employer(self, lines, profile, add):
+        rule = self.active("X3", profile)
+        if not rule:
+            return
+        wanted = set(rule["hashes"])
+        for i, line in enumerate(lines, 1):
+            words = re.findall(r"[a-z0-9][a-z0-9.\-]*[a-z0-9]|[a-z0-9]", line.lower())
+            for n in (1, 2, 3):
+                hit = next((" ".join(words[j:j + n]) for j in range(len(words) - n + 1)
+                            if term_hash(" ".join(words[j:j + n])) in wanted), None)
+                if hit:
+                    # Print a hash prefix, not the term, so CI logs don't repeat it.
+                    add(i, "X3", f"denylisted term (sha256 {term_hash(hit)[:8]})")
+                    break
+
+    def _commerce(self, raw, profile, add):
+        rule = self.active("X5", profile)
+        if not rule:
+            return
+        text = re.sub(r"^(```|~~~).*?^\1[^\n]*$", blank_keep_lines, raw, flags=re.S | re.M)
+        for i, line in enumerate(text.splitlines(), 1):
+            for pat in rule["patterns"]:
+                m = re.search(pat, line, re.I)
+                if m:
+                    add(i, "X5", f"{m.group(0)!r}: needs Ryan's explicit OK")
+                    break
 
     def _emoji(self, lines, profile, add):
         if not self.active("P4", profile):
@@ -328,7 +363,8 @@ class Linter:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("files", nargs="+", type=Path)
+    ap.add_argument("files", nargs="*", type=Path)
+    ap.add_argument("--hash-term", metavar="PHRASE", help="print the X3 hash for a phrase and exit")
     ap.add_argument("--profile", choices=PROFILES)
     ap.add_argument("--claims", type=Path, help="claims.yaml whose keys tags must resolve to")
     ap.add_argument("--strict", action="store_true", help="fail on WARN findings too")
@@ -336,6 +372,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--baseline", type=Path, help="known findings to tolerate (fail only on new ones)")
     ap.add_argument("--write-baseline", type=Path, help="write current findings to this file and exit 0")
     args = ap.parse_args(argv)
+    if args.hash_term:
+        print(term_hash(args.hash_term))
+        return 0
+    if not args.files:
+        ap.error("no files given")
 
     linter = Linter(load_rules(args.rules), strict=args.strict)
     claim_keys = load_claim_keys(args.claims) if args.claims else None
