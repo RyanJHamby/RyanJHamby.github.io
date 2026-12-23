@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://ryanjhamby.dev/projects/benchsane/</loc>
+  </url><url>
     <loc>https://ryanjhamby.dev/projects/gpu-flight-recorder/</loc>
   </url><url>
     <loc>https://ryanjhamby.dev/projects/flowstate/</loc>
