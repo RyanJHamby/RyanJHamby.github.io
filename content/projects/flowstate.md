@@ -1,6 +1,6 @@
 +++
 title = "FlowState"
-weight = 2
+weight = 3
 aliases = []
 [params]
 tags_line = "Rust · Arrow · Rayon"

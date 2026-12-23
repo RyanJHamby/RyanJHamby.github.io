@@ -13,6 +13,7 @@ Public claims here are backed by repos and dated history. Where a figure is not 
 - [Projects](https://ryanjhamby.dev/projects/): index with status and dates for each project
 - [vllm-project/vllm#48420](https://github.com/vllm-project/vllm/pull/48420): merged fix, Qwen3-Omni multimodal processing crash
 - [firecracker#6032](https://github.com/firecracker-microvm/firecracker/pull/6032): merged fix, VMM panic on ACPI device restore
+- [benchsane](https://ryanjhamby.dev/projects/benchsane/): benchmark regression checks for CI that time a pull request and its base on the same machine; false-alarm and detection rates measured on GitHub-hosted runners, with raw data
 - [FlowState](https://github.com/RyanJHamby/FlowState): Rust temporal join engine
 - [autopilot-kit](https://github.com/RyanJHamby/autopilot-kit): SHA-pinned workflows and stdlib scripts that gate coding agents working across repos
 - [Order Book Engine](https://github.com/RyanJHamby/order-book-engine): C++20 matching engine; P50 0.21 us, P99.9 3.1-3.2 us, 1.4-1.8M orders/sec on an isolated EC2 c6i.large core (3 runs)

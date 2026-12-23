@@ -29,6 +29,7 @@ Senior Software Engineer on an inference data plane at an AI company, New York. 
 ## Selected work
 
 <ul class="work-list">
+<li><span class="meta">PYTHON · STATISTICS · GITHUB ACTIONS · 2026</span><strong><a href="/projects/benchsane/">benchsane</a></strong><br>Tells you whether a pull request made your benchmarks slower. It times old and new code on the same CI machine, and its false-alarm rate is measured on GitHub's runners, with the raw data public.</li>
 <li><span class="meta">RUST + PYTHON · ARROW · 2026</span><strong><a href="/projects/flowstate/">FlowState</a></strong><br>Rust-kernel temporal join engine with a Python API for point-in-time ML feature pipelines, batch and streaming, with zero-copy Arrow.</li>
 <li><span class="meta">GO · GRPC · SIMULATED RESULTS</span><strong><a href="/projects/gpu-flight-recorder/">GPU Flight Recorder</a></strong><br>Names the straggling rank in distributed GPU training by joining NCCL collective timings with per-GPU telemetry. Validated in simulation; no real-hardware results yet.</li>
 <li><span class="meta">C++20 · 2025–2026</span><strong><a href="/projects/order-book-engine/">Low-Latency Order Book Engine</a></strong><br>Lock-free SPSC ingestion and thread-local slab pools, benchmarked on EC2.</li>

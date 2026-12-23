@@ -1,6 +1,6 @@
 +++
 title = "Intelligent Stock Screener"
-weight = 4
+weight = 5
 aliases = []
 [params]
 tags_line = "Python · GitHub Actions"

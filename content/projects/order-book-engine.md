@@ -1,6 +1,6 @@
 +++
 title = "Low-Latency Order Book Engine"
-weight = 3
+weight = 4
 aliases = []
 [params]
 tags_line = "C++20 · lock-free · EC2"
