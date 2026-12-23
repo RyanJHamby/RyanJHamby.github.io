@@ -1,6 +1,6 @@
 +++
 title = "GPU Flight Recorder"
-weight = 1
+weight = 2
 aliases = []
 [params]
 tags_line = "Go · gRPC · NCCL + NVML"

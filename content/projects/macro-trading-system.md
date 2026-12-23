@@ -1,6 +1,6 @@
 +++
 title = "Covariance-Based Macro Trading System"
-weight = 5
+weight = 6
 aliases = []
 [params]
 tags_line = "C++ · AWS Lambda · FRED"

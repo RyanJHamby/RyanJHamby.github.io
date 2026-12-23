@@ -1,7 +1,7 @@
 +++
 title = "drillpad"
 draft = true
-weight = 6
+weight = 7
 description = "A study project for engineering interview prep: a course, practice problems and a journal, built in public with its limits stated."
 [params]
 tags_line = "Python · course content · practice reps"
