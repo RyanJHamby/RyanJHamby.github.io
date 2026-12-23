@@ -37,12 +37,12 @@ Most of the gain comes from putting both versions in the same job. It does not c
 | `ubuntu-latest`, benchsane | 1.1% | 75.5% |
 | `ubuntu-24.04-arm`, over 105% | 1.5% | 95.9% |
 | `ubuntu-24.04-arm`, benchsane | 1.2% | 82.4% |
-| `macos-latest`, over 105% | 11.0% | 76.0% |
-| `macos-latest`, benchsane | 1.0% | 35.0% |
 
-*All four runs together, 5,000 trials of each kind per row (4,900 on macOS, where one job failed). The 105% cutoff was picked after seeing this data, so treat its rates as optimistic. The threshold rows in the chart come from a script applying that rule to these measurements, not from running a particular tool.*
+*All four runs together, 5,000 trials of each kind per row. The 105% cutoff was picked after seeing this data, so treat its rates as optimistic. The threshold rows in the chart come from a script applying that rule to these measurements, not from running a particular tool.*
 
-A fixed cutoff suits the noise it was picked on. The same 105% rule that worked on Linux gave 11.0% false alarms on the noisier macOS runners, where benchsane stayed at 1.0%. benchsane pays for that by missing more real slowdowns. If 10% slowdowns on GitHub's Linux runners are all you need to catch, the simple rule was the better choice here.
+What benchsane gives in return is a steadier false-alarm rate. Across the four `ubuntu-latest` runs it stayed between 0.7% and 1.4%, while the 105% rule ranged from 1.4% to 4.9%. The price is missing more real slowdowns. If 10% slowdowns on GitHub's Linux runners are all you need to catch, the simple rule was the better choice here.
+
+I also ran both rules on GitHub's macOS runners, because they are noisier and show what happens to a cutoff picked on Linux. The 105% rule gave 11.0% false alarms there and caught 76.0% of the slowdowns. benchsane gave 1.0% and caught 35.0%.
 
 ### The check I committed in advance
 
@@ -66,7 +66,7 @@ Running both versions in one job is not a new idea. [asv](https://github.com/air
 - **Ten runs miss small changes.** In the second run they caught 37.8% of 5% slowdowns on `ubuntu-latest`, and 30 runs caught 91.4%.
 - **Suites are harder than single benchmarks.** At the defaults, a 10% slowdown in one benchmark of a 10-benchmark suite was caught 67.9% of the time.
 - **The evidence is narrow.** The rates come from one small CPU-bound loop on ten jobs per runner type in each run. Memory-heavy, multi-threaded and I/O-heavy code may behave differently.
-- **macOS runners are too noisy** for small changes. Ten runs caught about a third of 10% slowdowns.
+- **Use it on Linux runners.** GitHub's macOS runners are too noisy to catch small changes.
 - **It is early.** The current version is 0.3.0, and the command line can still change.
 
 ## Try it
