@@ -1,0 +1,38 @@
+<svg class="fig" viewBox="0 0 480 400" role="img" aria-labelledby="fig-t" xmlns="http://www.w3.org/2000/svg">
+<title id="fig-t">False alarms against real 10% slowdowns caught. Thresholds from 105% to 200% trade one for the other. benchsane sits in the top left corner, with few false alarms and most slowdowns caught.</title>
+<line class="grid" x1="46" x2="460" y1="350.0" y2="350.0"/>
+<text class="tick" x="38" y="354.0" text-anchor="end">0%</text>
+<line class="grid" x1="46" x2="460" y1="266.0" y2="266.0"/>
+<text class="tick" x="38" y="270.0" text-anchor="end">25%</text>
+<line class="grid" x1="46" x2="460" y1="182.0" y2="182.0"/>
+<text class="tick" x="38" y="186.0" text-anchor="end">50%</text>
+<line class="grid" x1="46" x2="460" y1="98.0" y2="98.0"/>
+<text class="tick" x="38" y="102.0" text-anchor="end">75%</text>
+<line class="grid" x1="46" x2="460" y1="14.0" y2="14.0"/>
+<text class="tick" x="38" y="18.0" text-anchor="end">100%</text>
+<text class="tick" x="46.0" y="368" text-anchor="middle">0%</text>
+<text class="tick" x="149.5" y="368" text-anchor="middle">10%</text>
+<text class="tick" x="253.0" y="368" text-anchor="middle">20%</text>
+<text class="tick" x="356.5" y="368" text-anchor="middle">30%</text>
+<text class="tick" x="460.0" y="368" text-anchor="middle">40%</text>
+<text class="axis" x="253" y="392" text-anchor="middle">False alarms when nothing changed</text>
+<polyline class="thr-line" points="381.3,116.1 258.2,184.4 234.4,284.1 167.1,297.2 46.0,346.6"/>
+<circle class="thr" cx="381.3" cy="116.1" r="5"><title>Alert at 105%: 32.4% false alarms, 69.6% of 10% slowdowns caught</title></circle>
+<text class="lab" x="381.3" y="104.1" text-anchor="middle">alert at 105%</text>
+<circle class="thr" cx="258.2" cy="184.4" r="5"><title>Alert at 110%: 20.5% false alarms, 49.3% of 10% slowdowns caught</title></circle>
+<text class="lab" x="270.2" y="189.4" text-anchor="start">110%</text>
+<circle class="thr" cx="234.4" cy="284.1" r="5"><title>Alert at 120%: 18.2% false alarms, 19.6% of 10% slowdowns caught</title></circle>
+<text class="lab" x="246.4" y="289.1" text-anchor="start">120%</text>
+<circle class="thr" cx="167.1" cy="297.2" r="5"><title>Alert at 150%: 11.7% false alarms, 15.7% of 10% slowdowns caught</title></circle>
+<text class="lab" x="167.1" y="285.2" text-anchor="middle">150%</text>
+<circle class="thr" cx="46.0" cy="346.6" r="5"><title>Alert at 200%: 0.0% false alarms, 1.0% of 10% slowdowns caught</title></circle>
+<text class="lab" x="84.0" y="347.6" text-anchor="start">alert at 200%</text>
+<line class="ci" x1="61.5" x2="83.3" y1="76.8" y2="76.8"/>
+<line class="ci" x1="70.8" x2="70.8" y1="85.6" y2="68.8"/>
+<rect class="paired" x="65.8" y="71.8" width="10" height="10"><title>benchsane, 10 runs per side: 2.4% false alarms [1.5, 3.6], 81.3% of 10% slowdowns caught [78.7, 83.7]</title></rect>
+<text class="lab" x="91.3" y="81.8">benchsane, 10 runs per side</text>
+<line class="ci" x1="78.1" x2="105.0" y1="14.3" y2="14.3"/>
+<line class="ci" x1="90.5" x2="90.5" y1="16.0" y2="14.0"/>
+<rect class="paired" x="85.5" y="9.3" width="10" height="10"><title>benchsane, 30 runs per side: 4.3% false alarms [3.1, 5.7], 99.9% of 10% slowdowns caught [99.4, 100.0]</title></rect>
+<text class="lab" x="113.0" y="19.3">benchsane, 30 runs per side</text>
+</svg>
