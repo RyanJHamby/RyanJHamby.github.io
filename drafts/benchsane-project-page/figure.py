@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Draw the benchsane project page's figure from the recorded held-out output.
+"""Draw the benchsane project page's figure from compare_rules.log.
 
 Usage: python3 drafts/benchsane-project-page/figure.py \
-         path/to/benchsane/docs/calibration/holdout-49049675601.md content/projects/benchsane/figure.svg
+         drafts/benchsane-project-page/compare_rules.log content/projects/benchsane/figure.svg
 
-Reads the ubuntu-latest rows of both raw-output blocks at benchsane v0.3.0. No measured value is typed by hand.
+One mark per calibration run and rule, ubuntu-latest. No measured value is typed by hand.
 The SVG takes its colours from the site's CSS (static/css/custom.css), so it follows light and dark mode.
 """
 import re
 import sys
 
-W, H = 480, 400
+W, H = 480, 420
 LEFT, RIGHT, TOP, BOTTOM = 46, 20, 14, 50
-XMAX = 40
+XMAX = 50
 
 
 def x(v):
@@ -24,22 +24,19 @@ def y(v):
 
 
 def main(source, dest):
-    text = open(source).read()
-    section = text.split("## ubuntu-latest: 10 jobs")[1].split("```")[0]
-    clean = section.split("Planted 5% slowdown")[0]
-    slow = section.split("Planted 10% slowdown")[1]
-    row = r"alert at (\d+)%: ([\d.]+)%"
-    false_alarms, caught = dict(re.findall(row, clean)), dict(re.findall(row, slow))
-    thresholds = [(k, float(false_alarms[k]), float(caught[k])) for k in false_alarms]
-
-    def paired(runs, kind):
-        m = re.search(rf"ubuntu-latest\s+{runs} runs\s+{kind}\s+\d+/1000 =\s+([\d.]+)%\s+CP95 \[([\d.]+), ([\d.]+)\]", text)
-        return [float(v) for v in m.groups()]
+    runs = {}
+    for block in re.split(r"\n(?=\d{11}\n|all\n)", open(source).read().strip()):
+        run = block.strip().split("\n")[0]
+        rows = re.findall(r"^ubuntu-latest\s+(stored \d+%|same job 105%|benchsane)\s+([\d.]+)%\s+([\d.]+)%", block, re.M)
+        if run != "all":
+            runs[run] = {rule: (float(fa), float(c)) for rule, fa, c in rows}
+    assert len(runs) == 4 and all(len(r) == 7 for r in runs.values()), runs
 
     out = [
         f'<svg class="fig" viewBox="0 0 {W} {H}" role="img" aria-labelledby="fig-t" xmlns="http://www.w3.org/2000/svg">',
-        '<title id="fig-t">False alarms against real 10% slowdowns caught. Thresholds from 105% to 200% trade one for the '
-        'other. benchsane sits in the top left corner, with few false alarms and most slowdowns caught.</title>',
+        '<title id="fig-t">False alarms against real 10% slowdowns caught, in four calibration runs. Stored-result thresholds '
+        'trade one for the other. Both same-job rules sit near the left edge: the simple 105% rule catches the most, '
+        'benchsane fewer.</title>',
     ]
     for v in range(0, 101, 25):
         out.append(f'<line class="grid" x1="{LEFT}" x2="{W - RIGHT}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>')
@@ -48,26 +45,30 @@ def main(source, dest):
         out.append(f'<text class="tick" x="{x(v):.1f}" y="{H - BOTTOM + 18}" text-anchor="middle">{v}%</text>')
     out.append(f'<text class="axis" x="{(LEFT + W - RIGHT) / 2:.0f}" y="{H - 8}" text-anchor="middle">False alarms when nothing changed</text>')
 
-    path = " ".join(f"{x(fa):.1f},{y(c):.1f}" for _, fa, c in thresholds)
-    out.append(f'<polyline class="thr-line" points="{path}"/>')
-    offsets = {"105": (0, -12, "middle"), "110": (12, 5, "start"), "120": (12, 5, "start"), "150": (0, -12, "middle"), "200": (38, 1, "start")}
-    for k, fa, c in thresholds:
-        dx, dy, anchor = offsets[k]
-        label = f"alert at {k}%" if k in ("105", "200") else f"{k}%"
-        out.append(f'<circle class="thr" cx="{x(fa):.1f}" cy="{y(c):.1f}" r="5"><title>Alert at {k}%: {fa}% false alarms, {c}% of 10% slowdowns caught</title></circle>')
-        out.append(f'<text class="lab" x="{x(fa) + dx:.1f}" y="{y(c) + dy:.1f}" text-anchor="{anchor}">{label}</text>')
+    stored = [k for k in next(iter(runs.values())) if k.startswith("stored")]
+    for r in runs.values():
+        out.append(f'<polyline class="thr-line" points="{" ".join(f"{x(r[k][0]):.1f},{y(r[k][1]):.1f}" for k in stored)}"/>')
+    for run, r in runs.items():
+        for k, (fa, c) in r.items():
+            px, py = x(fa), y(c)
+            tip = f"<title>{k.replace('stored', 'stored result, alert at')}, run {run}: {fa}% false alarms, {c}% of 10% slowdowns caught</title>"
+            if k.startswith("stored"):
+                out.append(f'<circle class="thr" cx="{px:.1f}" cy="{py:.1f}" r="4.5">{tip}</circle>')
+            elif k == "benchsane":
+                out.append(f'<rect class="paired" x="{px - 5:.1f}" y="{py - 5:.1f}" width="10" height="10">{tip}</rect>')
+            else:
+                out.append(f'<path class="simple" d="M{px:.1f},{py - 6.5:.1f} l6.5,11.5 h-13 z">{tip}</path>')
 
-    for runs in (10, 30):
-        fa, fa_lo, fa_hi = paired(runs, "false alarms, no change")
-        c, c_lo, c_hi = paired(runs, "planted 10% caught")
-        out.append(f'<line class="ci" x1="{x(fa_lo):.1f}" x2="{x(fa_hi):.1f}" y1="{y(c):.1f}" y2="{y(c):.1f}"/>')
-        out.append(f'<line class="ci" x1="{x(fa):.1f}" x2="{x(fa):.1f}" y1="{y(c_lo):.1f}" y2="{y(c_hi):.1f}"/>')
-        out.append(f'<rect class="paired" x="{x(fa) - 5:.1f}" y="{y(c) - 5:.1f}" width="10" height="10"><title>benchsane, {runs} runs per side: '
-                   f'{fa}% false alarms [{fa_lo}, {fa_hi}], {c}% of 10% slowdowns caught [{c_lo}, {c_hi}]</title></rect>')
-        out.append(f'<text class="lab" x="{x(fa_hi) + 8:.1f}" y="{y(c) + 5:.1f}">benchsane, {runs} runs per side</text>')
+    # Label each threshold beside its rightmost point, and each same-job rule beside its cluster.
+    for k in stored:
+        fa, c = max(r[k] for r in runs.values())
+        out.append(f'<text class="lab" x="{x(fa) + 10:.1f}" y="{y(c) + 5:.1f}">{"alert at " if k.endswith("200%") else ""}{k.split()[1]}</text>')
+    for k, label in (("same job 105%", "same job, over 105%"), ("benchsane", "same job, benchsane")):
+        pts = [r[k] for r in runs.values()]
+        out.append(f'<text class="lab" x="{x(max(p[0] for p in pts)) + 12:.1f}" y="{y(sum(p[1] for p in pts) / 4) + 5:.1f}">{label}</text>')
     out.append("</svg>")
     open(dest, "w").write("\n".join(out) + "\n")
-    print("wrote", dest, thresholds)
+    print("wrote", dest)
 
 
 if __name__ == "__main__":

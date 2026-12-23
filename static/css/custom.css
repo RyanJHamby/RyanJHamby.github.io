@@ -234,8 +234,8 @@ code, pre { font-family: var(--mono); }
 .footer-note { display: block; width: 100%; margin-top: 4px; font-size: 12.5px; color: var(--secondary); }
 
 /* Inline SVG figures (layouts/shortcodes/inline-svg.html) */
-:root { --fig-a: #2f6fb8; --fig-b: #c2571a; }
-[data-theme="dark"] { --fig-a: #5b9bdc; --fig-b: #d0743a; }
+:root { --fig-a: #2f6fb8; --fig-b: #c2571a; --fig-c: #1f8a5b; }
+[data-theme="dark"] { --fig-a: #5b9bdc; --fig-b: #d0743a; --fig-c: #2f9e6e; }
 .post-content figure.chart { margin: 1.6rem 0; }
 .chart .chart-title { font-family: var(--sans); font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--primary); margin: 0 0 2px; }
 .chart .chart-sub { font-family: var(--sans); font-size: 14px; color: var(--secondary); margin: 0 0 8px; }
@@ -246,10 +246,11 @@ svg.fig { display: block; width: 100%; max-width: 580px; height: auto; font-fami
 .fig .tick { fill: var(--secondary); font-size: 12px; }
 .fig .axis { fill: var(--secondary); }
 .fig .grid { stroke: var(--border); stroke-width: 1; }
-.fig .thr-line { fill: none; stroke: var(--fig-b); stroke-width: 2; opacity: 0.55; }
+.fig .thr-line { fill: none; stroke: var(--fig-b); stroke-width: 1.5; opacity: 0.35; }
 .fig .thr { fill: var(--fig-b); stroke: var(--theme); stroke-width: 2; }
-.fig .ci { stroke: var(--fig-a); stroke-width: 2; }
 .fig .paired { fill: var(--fig-a); stroke: var(--theme); stroke-width: 2; }
+.fig .simple { fill: var(--fig-c); stroke: var(--theme); stroke-width: 1.5; }
+.chart .key-c { color: var(--fig-c); }
 .chart .key { font-weight: 600; }
 .chart .key-a { color: var(--fig-a); }
 .chart .key-b { color: var(--fig-b); }
