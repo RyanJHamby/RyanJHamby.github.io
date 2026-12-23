@@ -1,0 +1,3 @@
+{{- /* Inline an SVG from the page bundle, so it can use the site's CSS variables (light and dark mode). */ -}}
+{{- $name := .Get 0 -}}
+{{- with .Page.Resources.Get $name }}{{ .Content | safeHTML }}{{ else }}{{ errorf "inline-svg: %s not found in %s" $name $.Page.File.Path }}{{ end -}}
